@@ -1387,3 +1387,4 @@ button, summary, [role="button"] { -webkit-user-select: none; user-select: none;
   .reference-header .menu-toggle > span { display: none; }
   .product-context-card, .product-context-card:nth-child(even) { padding: 16px; }
 }
+.product-context-copy .product-story-start { display: flex; justify-content: space-between; gap: 12px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--ink); font-size: 13px; font-weight: 600; }

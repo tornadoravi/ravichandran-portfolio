@@ -4,7 +4,7 @@ import { caseHeadlines, caseSummaries } from './CaseReview.jsx';
 import CaseDiagram from './CaseDiagram.jsx';
 import CaseIllustration from './CaseIllustration.jsx';
 import CaseStudyPlayer, { WalkthroughButton } from './CaseStudyPlayer.jsx';
-import { caseHighlights, caseNarratives } from './case-narratives.js';
+import { caseHighlights, caseNarratives, caseScreenDecisions, recommendedCaseStories } from './case-narratives.js';
 import WalkthroughEntry from './WalkthroughEntry.jsx';
 import { caseFeatureEvidence } from './case-feature-evidence.js';
 import { caseSolutions } from './case-solutions.js';
@@ -106,6 +106,7 @@ function collectScreens(children) {
           screens.push({
             ...image.props,
             explanation: explainCaseScreen(image.props.src),
+            decision: caseScreenDecisions[image.props.src.split('/').pop()],
             label: label.charAt(0).toUpperCase() + label.slice(1),
             heading: heading ? plainText(heading.props.children) : null,
             takeaway: takeawayContent ? plainText(takeawayContent) : null,
@@ -197,6 +198,10 @@ export function ScreenWalkthrough({ screens, diagramId, compact = false, initial
     <div className="case-demo-bar"><span>Original screen / {String(index + 1).padStart(2, '0')}</span><span>{index + 1} of {screens.length}</span></div>
     {!compact && screen.heading && <div className="case-demo-insight"><h3>{screen.heading}</h3>{screen.takeaway && <p>{screen.takeaway}</p>}</div>}
     <EvidenceScreen screen={screen} />
+    {screen.decision && <aside className="case-screen-decision" aria-label="Design reasoning">
+      <div><p className="case-card-number">Design decision</p><h3>{screen.decision.title}</h3></div>
+      <div><p>{screen.decision.reason}</p><p className="case-screen-tradeoff"><strong>Trade-off</strong> {screen.decision.tradeoff}</p></div>
+    </aside>}
   </div>);
   return <div className="case-screen-walkthrough">
     {usePicker ? <label className="case-screen-picker" hidden={!enhanced}>Screen
@@ -281,19 +286,20 @@ function OutcomeCard({ caseId, facts, evidenceNote, reviewChecks }) {
   </div>;
 }
 
-export function CaseStoryBrief({ problem, role, decision, evidence, className = '' }) {
+export function CaseStoryBrief({ problem, role, decision, evidence, source, className = '' }) {
   return <dl className={`case-story-brief ${className}`} aria-label="Problem, role, decision, and evidence">
     <div><dt>The problem</dt><dd>{problem}</dd></div>
     <div className="case-my-work"><dt>My role</dt><dd>{role}</dd></div>
     <div><dt>The decision</dt><dd>{decision}</dd></div>
-    <div><dt>The evidence</dt><dd>{evidence}</dd></div>
+    <div><dt>The evidence</dt><dd>{evidence}{source && <> <a className="case-public-source" href={source.url} target="_blank" rel="noopener noreferrer" aria-label={`${source.label} (opens in a new tab)`}>{source.label}</a></>}</dd></div>
   </dl>;
 }
 
 function FeatureStory({ id, compact = false }) {
   const story = compact ? caseHighlights[id] : caseNarratives[id];
   return <CaseStoryBrief className="case-feature-story" problem={story.problem}
-    role={story.role} decision={story.decision} evidence={compact ? story.evidence : caseSolutions[id].evidence} />;
+    role={story.role} decision={story.decision} evidence={compact ? story.evidence : caseSolutions[id].evidence}
+    source={compact ? story.source : undefined} />;
 }
 
 function ProductFeature({ id, number, onWalkthrough }) {
@@ -325,11 +331,27 @@ function ProductFeature({ id, number, onWalkthrough }) {
 
 function ProductOverview({ caseId, product, onWalkthrough }) {
   const planning = caseId === 'planning';
+  const recommendation = recommendedCaseStories[caseId];
+  const [, recommendedPath, recommendedName] = cases.find(([id]) => id === recommendation.feature);
   const featureIds = productGroups[caseId].flatMap(group => group.features);
   return <>
     <aside id="case-overview" className="case-fast-read" aria-label="Case in 30 seconds">
       <FeatureStory id={planning ? 'powertable' : 'analyticsSuite'} compact />
     </aside>
+    {!planning && <p className="case-recognition-note case-product-recognition">Product recognition: <a href="https://okviz.com/index/best/" target="_blank" rel="noopener noreferrer" aria-label="OKVIZ Index ranking (opens in a new tab)">OKVIZ Index: #1 in Comparison · 9.1</a>. Snapshot shared 30 Nov 2026.</p>}
+    <section id="recommended-story" className="case-recommended-story" aria-labelledby="recommended-story-title">
+      <header className="case-minimal-heading">
+        <span className="case-card-number">Start here</span>
+        <h2 id="recommended-story-title">{recommendation.title}</h2>
+      </header>
+      <dl className="case-decision-scan">
+        <div><dt>Constraint</dt><dd>{recommendation.constraint}</dd></div>
+        <div><dt>Decision</dt><dd>{recommendation.decision}</dd></div>
+        <div><dt>Trade-off</dt><dd>{recommendation.tradeoff}</dd></div>
+      </dl>
+      <p className="case-delivery-evidence"><strong>Delivery evidence</strong> {recommendation.delivery}</p>
+      <a className="case-recommended-link" href={sitePath(recommendedPath)}>Explore {recommendedName} <span aria-hidden="true">→</span></a>
+    </section>
     <section id="case-approach" className="case-selected-features" aria-labelledby="selected-features-title">
       <span id="features" className="case-bookmark" />
       <span id={planning ? 'gantt-features' : 'analytics-features'} className="case-bookmark" />
@@ -356,7 +378,7 @@ export function VisualCaseBody({ caseId, screens, children }) {
       <CaseStoryBrief {...brief} />
     </aside>
     <section id="case-screens" className="case-selected-screens" aria-labelledby="case-screens-title">
-      <header className="case-minimal-heading"><span className="case-card-number">Design evidence</span><h2 id="case-screens-title">{screens.length ? 'The screens.' : 'My contribution.'}</h2></header>
+      <header className="case-minimal-heading"><span className="case-card-number">Design evidence</span><h2 id="case-screens-title">{screens.length ? ['mapping', 'wizard'].includes(caseId) ? 'The decisions, on screen.' : 'The screens.' : 'My contribution.'}</h2></header>
       <ScreenWalkthrough screens={screens} diagramId={caseId} compact
         initialIndex={caseId === 'bikecare' ? Math.max(0, screens.findIndex(screen => screen.id === 'estimate')) : screens.length > 1 ? 1 : 0} />
     </section>
@@ -389,6 +411,11 @@ export default function CasePresentation({ caseId, children }) {
   const officialHero = caseId === 'planning' ? '/assets/powertable-official-gantt.webp'
     : caseId === 'analyticsSuite' ? '/assets/analytics-plus-official-dashboard.webp' : null;
   const heroScreen = officialHero ? screens.find(screen => screen.src === sitePath(officialHero)) : screens[0];
+  const recommendedScreen = isProduct && caseFeatureEvidence[recommendedCaseStories[caseId].feature];
+  const leadScreen = recommendedScreen ? {
+    ...recommendedScreen, src: sitePath(recommendedScreen.src),
+    caption: `Original design · ${recommendedScreen.label}`
+  } : heroScreen;
   const featureScreen = selectedFeature && caseFeatureEvidence[selectedFeature];
   const playerCase = selectedFeature || contentId;
   const playerName = selectedFeature ? cases.find(([id]) => id === selectedFeature)[2] : name;
@@ -412,7 +439,8 @@ export default function CasePresentation({ caseId, children }) {
       </WalkthroughEntry>
     <div className="case-presentation-hero">
       <div className="case-hero-preview">
-        {heroScreen ? <EvidenceScreen screen={heroScreen} eager /> : <div className="case-concept-evidence"><CaseDiagram caseId={contentId} /><p>Contribution diagram / not a final interface.</p></div>}
+        {leadScreen ? <EvidenceScreen screen={leadScreen} eager /> : <div className="case-concept-evidence"><CaseDiagram caseId={contentId} /><p>Contribution diagram / not a final interface.</p></div>}
+        {isProduct && <p className="case-product-context-link"><a href={heroScreen.src} target="_blank" rel="noopener noreferrer">Official {product} workspace <span className="sr-only">(opens in a new tab)</span>↗</a> (product context only).</p>}
       </div>
     </div>
     {isProduct ? <div className="case-chapters case-minimal-body">

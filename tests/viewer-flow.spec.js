@@ -53,7 +53,7 @@ for (const width of [320, 390, 768, 1440, 1920]) {
   test(`Home prioritizes work and a concise About link without a contact pitch at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await openReady(page, '/');
-    await expect(page.locator('.hero-introduction')).toContainText('Four years of enterprise UX');
+    await expect(page.locator('.hero-introduction')).toContainText('Four years of end-to-end enterprise UX/UI');
     await expect(page.locator('#project-planning')).toHaveAttribute('href', '/powertable.html');
     await expect(page.locator('#project-analytics')).toHaveAttribute('href', '/analytics-plus.html');
     await expect(page.locator('.showcase-case')).toHaveCount(0);
@@ -102,7 +102,7 @@ for (const width of [320, 390, 768, 1440, 1920]) {
       await expect(page.locator('.metadata .scan-emphasis')).toHaveText(path === '/powertable.html' ? 'End-to-end Gantt & resource UX/UI' : 'End-to-end Analytics+ UX/UI');
       if (path === '/powertable.html') {
         await expect(page.locator('h1')).toHaveText('PowerTable.');
-        await expect(page.locator('.case-summary')).toContainText('task schedules and team assignments');
+        await expect(page.locator('.case-summary')).toContainText('I owned end-to-end Gantt and Resource Gantt UX/UI');
         await expect(page.locator('.case-focus')).toContainText('Microsoft Fabric design system');
         await expect(figure.locator('figcaption')).toContainText('Official product screenshot');
         await expect(figure.locator('.product-overview-copy')).toContainText('No-code data apps');
@@ -110,8 +110,8 @@ for (const width of [320, 390, 768, 1440, 1920]) {
         await expect(page.getByRole('link', { name: 'Explore Cross-tab', exact: true })).toHaveAttribute('href', '/crosstab.html');
       } else {
         await expect(page.locator('h1')).toHaveText('Inforiver Analytics+.');
-        await expect(page.locator('.case-summary')).toContainText('End-to-end UX/UI for a Power BI product.');
-        await expect(page.locator('.case-summary')).toContainText('Selected feature stories from discovery to presentation.');
+        await expect(page.locator('.case-summary')).toContainText('I owned end-to-end Analytics+ UX/UI');
+        await expect(page.locator('.case-summary')).toContainText('for a live Power BI product.');
         await expect(page.locator('.case-brief')).toContainText('Reusable KPI templates shipped');
         expect(action.y).toBeGreaterThanOrEqual(image.y + image.height);
         await expect(page.locator('.case-brief')).toContainText('Chart Wizard shipped');

@@ -16,7 +16,7 @@ export default function PowertablePage() {
         <section className={"case-hero wrap"}>
           <a className={"back-link"} href={sitePath("/#work")}>{"← Selected work"}</a>
           <h1>{"PowerTable."}</h1>
-          <p className="case-summary">{"A planning product for task schedules and team assignments in Microsoft Fabric."}</p>
+          <p className="case-summary">{"I owned end-to-end Gantt and Resource Gantt UX/UI for PowerTable, live in Microsoft Fabric."}</p>
           <CaseContext role="End-to-end Gantt & resource UX/UI · Cross-tab contribution">
             <dl className={"metadata"}>
               <div>

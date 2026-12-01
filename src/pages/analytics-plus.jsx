@@ -20,9 +20,9 @@ export default function AnalyticsPlusPage() {
           {"\n      "}
           <h1>{"Inforiver Analytics+."}</h1>
           {"\n      "}
-          <p className="case-summary">{"End-to-end UX/UI for a Power BI product. Selected feature stories from discovery to presentation."}</p>
+          <p className="case-summary">{"I owned end-to-end Analytics+ UX/UI, from chart discovery to report authoring, for a live Power BI product."}</p>
           {"\n      "}
-          <CaseContext role="End-to-end Analytics+ UX/UI · Selected feature stories">
+          <CaseContext role="End-to-end Analytics+ UX/UI ownership">
             <dl className={"metadata"}>
               <div>
                 <dt>{"My role"}</dt>

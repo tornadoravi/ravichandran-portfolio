@@ -1,5 +1,5 @@
 import { test, expect } from './fixtures.js';
-import { caseHighlights } from '../src/case-narratives.js';
+import { caseHighlights, caseScreenDecisions } from '../src/case-narratives.js';
 import { bikecareScreens } from '../src/bikecare-story.js';
 import { codScreens } from '../src/cod-shield-story.js';
 import { caseFeatureEvidence } from '../src/case-feature-evidence.js';
@@ -30,7 +30,10 @@ for (const appearance of ['light', 'dark']) {
         await expect(page.locator('main details,.walkthrough-guide-bubble,.case-chapter-nav,.case-chapter')).toHaveCount(0);
         const brief = page.locator('.case-fast-read .case-story-brief');
         await expect(brief.locator('dt')).toHaveText(['The problem', 'My role', 'The decision', 'The evidence']);
-        await expect(brief.locator('dd')).toHaveText(['problem', 'role', 'decision', 'evidence'].map(key => caseHighlights[id][key]));
+        await expect(brief.locator('dd')).toHaveText(['problem', 'role', 'decision', 'evidence'].map(key => {
+          const copy = caseHighlights[id];
+          return `${copy[key]}${key === 'evidence' && copy.source ? ` ${copy.source.label}` : ''}`;
+        }));
         for (const copy of await brief.locator('dd').all()) {
           expect((await copy.innerText()).trim().split(/\s+/).length, route).toBeLessThanOrEqual(14);
         }
@@ -103,6 +106,14 @@ for (const [id, route] of cases.filter(([id]) => !products.includes(id))) {
       expect([...new Intl.Segmenter('en', { granularity: 'sentence' }).segment(description)],
         sources[index]).toHaveLength(1);
       await expect(panel.locator('a.product-screenshot')).toHaveAttribute('href', sources[index]);
+      const decision = caseScreenDecisions[sources[index].split('/').pop()];
+      if (decision) {
+        const reasoning = panel.getByRole('complementary', { name: 'Design reasoning' });
+        await expect(reasoning.getByRole('heading')).toHaveText(decision.title);
+        await expect(reasoning).toContainText(decision.reason);
+        await expect(reasoning.locator('.case-screen-tradeoff')).toHaveText(`Trade-off ${decision.tradeoff}`);
+        expect((await page.locator('main').innerText()).trim().split(/\s+/).length, sources[index]).toBeLessThan(260);
+      }
     }
     const inspect = gallery.locator('.case-demo-panel:visible').getByRole('button', { name: 'Inspect screenshot' });
     await inspect.click();
@@ -125,7 +136,10 @@ test('product cards keep short feature answers, authentic previews and working s
       await expect(card.locator('.case-screen-explanation')).toBeVisible();
       await expect(card.locator('.case-screen-explanation')).toHaveText(caseHighlights[feature].screen);
       await expect(card.locator('.case-feature-story dd')).toHaveText(
-        ['problem', 'role', 'decision', 'evidence'].map(key => caseHighlights[feature][key]));
+        ['problem', 'role', 'decision', 'evidence'].map(key => {
+          const copy = caseHighlights[feature];
+          return `${copy[key]}${key === 'evidence' && copy.source ? ` ${copy.source.label}` : ''}`;
+        }));
       if (caseFeatureEvidence[feature]) await expect(card.locator('img')).toHaveAttribute('src', caseFeatureEvidence[feature].src);
       await expect(card.getByRole('link', { name: 'View screens' })).toHaveAttribute('href', /\.html$/);
       const opener = card.getByRole('button', { name: 'Walkthrough', exact: true });
@@ -148,6 +162,13 @@ for (const route of ['powertable', 'analytics-plus', 'analytics', 'column-mappin
       await expect(page.locator('.case-fast-read dt')).toHaveCount(4);
       const panels = page.locator('.case-demo-panel');
       if (await panels.count()) {
+        if (['analytics', 'column-mapping'].includes(route)) {
+          await expect(panels.locator('.case-screen-decision')).toHaveCount(await panels.count());
+          for (const panel of await panels.all()) {
+            const src = await panel.locator('img').getAttribute('src');
+            await expect(panel.locator('.case-screen-decision')).toContainText(caseScreenDecisions[src.split('/').pop()].reason);
+          }
+        }
         const strip = page.getByRole('region', { name: 'Original screens. Scroll horizontally to explore.' });
         await expect(strip).toBeVisible();
         const last = panels.last().locator('a.product-screenshot');

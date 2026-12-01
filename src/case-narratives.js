@@ -1,3 +1,90 @@
+export const recommendedCaseStories = {
+  planning: {
+    feature: 'mapping',
+    title: 'Data before settings.',
+    constraint: 'Tables need distinct roles.',
+    decision: 'Four tabs expose IDs and dependencies.',
+    tradeoff: 'More labels; inspectable relationships.',
+    delivery: 'Live Gantt/resource workflows; end-to-end design through implementation review.'
+  },
+  analyticsSuite: {
+    feature: 'wizard',
+    title: 'Two starting points. One configuration flow.',
+    constraint: 'Authors start with a chart name or an analytical question.',
+    decision: 'Chart-first and function-first discovery share Customize and Advanced stages.',
+    tradeoff: 'An extra entry choice; no duplicated configuration.',
+    delivery: 'Chart Wizard and KPI presets released: v4.2, November 2024.'
+  }
+};
+
+export const caseScreenDecisions = {
+  'fabric-mapping-task.png': {
+    title: 'Define roles before drawing bars.',
+    reason: 'Dates and IDs give source columns scheduling meaning; hierarchy stays a separate choice.',
+    tradeoff: 'Explicit mapping adds setup before the timeline.'
+  },
+  'fabric-mapping-time-entries.png': {
+    title: 'Make the connection inspectable.',
+    reason: 'The time-entry table, Task ID and logged-hours field show which task receives recorded effort.',
+    tradeoff: 'More labels, but no implicit table relationship.'
+  },
+  'fabric-mapping-resource.png': {
+    title: 'Match records, not names.',
+    reason: 'Separate current-table and resource-table IDs from the display field. Incomplete mappings keep Save disabled in this state.',
+    tradeoff: 'Extra fields make both sides of the relationship explicit.'
+  },
+  'fabric-mapping-cost.png': {
+    title: 'Explain the prerequisite in place.',
+    reason: 'The banner connects unavailable Standard and Usage Cost selectors to resource mapping; Fixed Cost stays separate.',
+    tradeoff: 'Keep unavailable choices visible rather than hide the dependency.'
+  },
+  'fabric-mapping-resource-layout.png': {
+    title: 'Reuse language, preserve context.',
+    reason: 'The Resource layout retains mapping tabs while bringing assignee, dates and estimated hours together.',
+    tradeoff: 'A related view, not another required Gantt step.'
+  },
+  'wizard-chart-family.png': {
+    title: 'Keep the direct route.',
+    reason: 'Known chart families sit beside recommendations; authors need not translate a familiar chart into an analytical question.',
+    tradeoff: 'Two entry routes add a choice, not separate configuration.'
+  },
+  'wizard-function.png': {
+    title: 'Start with the question.',
+    reason: 'Use case, visual form and measure count narrow recommendations without requiring a chart name.',
+    tradeoff: 'Guided discovery asks more questions than direct browsing.'
+  },
+  'wizard-use-case.png': {
+    title: 'Separate purpose from appearance.',
+    reason: 'Comparison, ranking and distribution describe the analytical job; the separate Visualize control describes its form.',
+    tradeoff: 'Two filters instead of one overloaded category list.'
+  },
+  'wizard-visual-style.png': {
+    title: 'Show the available choices.',
+    reason: 'Lines, Points and Bar remain available while Boxes is disabled in this state.',
+    tradeoff: 'Visible unavailability still needs a clearer eligibility explanation.'
+  },
+  'wizard-favorites.png': {
+    title: 'Make repeat choices optional shortcuts.',
+    reason: 'Favorites stays inside discovery, alongside recommendations, rather than becoming another mandatory stage.',
+    tradeoff: 'A shortcut for known choices, not first-time guidance.'
+  },
+  'wizard-customize.png': {
+    title: 'Give appearance its own stage.',
+    reason: 'Theme, typography and visibility controls share Customize; analytical choices remain in Advanced.',
+    tradeoff: 'Stage navigation instead of one crowded settings screen.'
+  },
+  'wizard-advanced.png': {
+    title: 'Converge on shared configuration.',
+    reason: 'Both discovery routes lead to the same analytics and sorting controls, with Back available for revision.',
+    tradeoff: 'Analysis follows styling rather than competing with it.'
+  },
+  'wizard-result.png': {
+    title: 'Return to the report context.',
+    reason: 'The supplied report shows chart values, labels and a reference line together beyond the wizard.',
+    tradeoff: 'Report controls return; wizard settings no longer occupy the canvas.'
+  }
+};
+
 export const caseNarratives = {
   powertable: {
     purpose: 'PowerTable helps teams organize business data, plan tasks over time, and review who is assigned to the work inside Microsoft Fabric.',
@@ -210,20 +297,21 @@ export const caseHighlights = {
     problem: 'Task timing, logged effort and resource assignments need connected but distinct meanings.',
     role: 'Complete Gantt and Resource Gantt UX/UI ownership; Cross-tab contribution.',
     decision: 'I connected mapping and contextual settings while preserving each data role.',
-    evidence: 'Gantt/resource design work; baseline and earned-value work remain explorations.'
+    evidence: 'Live Gantt/resource workflows; original designs, handoff and implementation review.'
   },
   analyticsSuite: {
     problem: 'Chart discovery, report building and presentation serve different author needs.',
-    role: 'End-to-end Analytics+ UX/UI; selected features shown.',
+    role: 'End-to-end Analytics+ UX/UI ownership; selected features shown.',
     decision: 'I connected discovery, authoring and presentation without treating them as one task.',
-    evidence: 'Chart Wizard and reusable KPI templates shipped; other work remains separately evidenced.'
+    evidence: 'Live product: Chart Wizard, KPI presets, Storyboard and Gantt publicly documented.'
   },
   mapping: {
     purpose: 'Connect task, time-entry, resource and cost data to planning views.',
     problem: 'Source columns need explicit planning roles and visible table relationships.',
     role: 'End-to-end Gantt and resource mapping UX/UI.',
     decision: 'I separated four mapping domains and exposed their IDs and dependencies.',
-    evidence: 'Five design states; setup-error reduction was not measured.',
+    evidence: 'Five states; documented task/date mapping.',
+    source: { label: 'Official docs', url: 'https://docs.powertable.com/explore-powertable/layout-views/gantt-chart-view' },
     screen: 'Time-entry mapping: I designed how logged hours connect to the tasks they belong to.'
   },
   baselines: {
@@ -247,7 +335,8 @@ export const caseHighlights = {
     problem: 'Many settings need clear groups without obscuring the schedule.',
     role: 'End-to-end Gantt configuration UX/UI.',
     decision: 'I grouped controls into five focused tabs beside the schedule.',
-    evidence: 'Five tab states; live-preview behavior is unverified.',
+    evidence: 'Five tabs; documented milestones and dependencies.',
+    source: { label: 'Official docs', url: 'https://docs.powertable.com/explore-powertable/layout-views/gantt-chart-view' },
     screen: 'Schedule settings: I grouped working days, daily hours and holidays in one panel.'
   },
   formatting: {
@@ -263,7 +352,8 @@ export const caseHighlights = {
     problem: 'View settings and conditional rules serve different planning tasks.',
     role: 'End-to-end resource Gantt configuration UX/UI.',
     decision: 'I separated four configuration tabs from the conditional-rule editor.',
-    evidence: 'Four supplied tab states document the configuration design.',
+    evidence: 'Four tabs; documented resource assignments and schedules.',
+    source: { label: 'Microsoft Learn', url: 'https://learn.microsoft.com/en-us/fabric/iq/plan/powertable-layouts/how-to-configure-resource-overview' },
     screen: 'Resource settings: I grouped working hours and appearance controls beside team assignments.'
   },
   crosstab: {
@@ -279,7 +369,8 @@ export const caseHighlights = {
     problem: 'Some authors know a chart; others only know their analytical question.',
     role: 'End-to-end Chart Wizard UX/UI, handoff and implementation review.',
     decision: 'I joined chart-first and function-first discovery into shared configuration.',
-    evidence: 'Chart Wizard shipped; customer-impact measurements are not available.',
+    evidence: 'Released v4.2: chart-family/function discovery, shared customization and advanced settings.',
+    source: { label: 'Release blog', url: 'https://inforiver.com/blog/inforiver-analytics-plus/inforiver-analytics-flexible-kpi-containers/#Chart-wizard' },
     screen: 'Chart selection: I combined chart types and recommendations so authors can choose a visual.'
   },
   storyboard: {
@@ -287,7 +378,8 @@ export const caseHighlights = {
     problem: 'A mandatory starting route assumes every author needs the same setup.',
     role: 'Complete Storyboard UX/UI ownership, handoff and implementation review.',
     decision: 'I connected different starting points to one authoring canvas.',
-    evidence: 'Six product screens document report creation and template states.',
+    evidence: 'Six screens; templates, custom layouts and auto-create publicly documented.',
+    source: { label: 'Official docs', url: 'https://docs.inforiver.com/analytics+/storyboard' },
     screen: 'Report starting points: I offered templates, custom layouts and a blank-canvas option.'
   },
   gantt: {
@@ -295,7 +387,8 @@ export const caseHighlights = {
     problem: 'A table becomes a schedule only when task and date roles are explicit.',
     role: 'Complete Analytics+ Gantt UX/UI ownership, handoff and implementation review.',
     decision: 'I connected chart selection, task/date mapping and the timeline.',
-    evidence: 'Three supplied crops; scheduling accuracy was not measured.',
+    evidence: 'Three design crops; project/resource modes, milestones and dependencies publicly offered.',
+    source: { label: 'Product page', url: 'https://inforiver.com/analytics-plus/gantt-chart/' },
     screen: 'Timeline mapping: I showed which task dates belong in the schedule.'
   },
   presentation: {
@@ -303,7 +396,8 @@ export const caseHighlights = {
     problem: 'A visible chart pattern does not explain why it matters.',
     role: 'Annotations and presentation UX/UI, handoff and implementation review.',
     decision: 'I connected chart annotations, explanation and in-report presentation controls.',
-    evidence: 'Nine original design screens; release and audience outcomes are unverified.',
+    evidence: 'Nine screens; annotations documented; presentation release unverified.',
+    source: { label: 'Annotation docs', url: 'https://docs.inforiver.com/analytics+/storyboard/annotations' },
     screen: 'Report presentation: I placed the start-presenting action beside the report notes.'
   },
   kpi: {
@@ -311,7 +405,8 @@ export const caseHighlights = {
     problem: 'Blank-card setup repeatedly asks authors to arrange values and comparisons.',
     role: 'Reusable KPI template design and delivery.',
     decision: 'I separated Simple and Variance presets by reading task.',
-    evidence: 'Reusable KPI templates shipped; setup-time savings were not measured.',
+    evidence: 'Released v4.2: reusable Simple and Variance presets.',
+    source: { label: 'Release blog', url: 'https://inforiver.com/blog/inforiver-analytics-plus/inforiver-analytics-flexible-kpi-containers/#KPI-templates' },
     screen: 'Metric card layouts: I designed reusable starting patterns for headline business numbers.'
   }
 };

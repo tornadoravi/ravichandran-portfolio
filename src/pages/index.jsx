@@ -3,8 +3,8 @@ import React, { useEffect, useRef } from 'react';
 import ProductCover from '../ProductCover.jsx';
 
 const products = [
-  { id: 'project-planning', name: 'PowerTable', platform: 'Microsoft Fabric', platformIcon: 'microsoft-fabric.svg', description: 'Plan tasks, track time, and review resources.', role: 'Gantt & resource UX/UI; Cross-tab contribution.', href: '/powertable.html', artwork: 'powertable' },
-  { id: 'project-analytics', name: 'Inforiver Analytics+', platform: 'Microsoft Power BI', platformIcon: 'microsoft-power-bi.svg', description: 'Build charts, KPI cards, and reports.', role: 'End-to-end Analytics+ UX/UI. Selected features inside.', href: '/analytics-plus.html', artwork: 'analytics' }
+  { id: 'project-planning', name: 'PowerTable', platform: 'Microsoft Fabric', platformIcon: 'microsoft-fabric.svg', description: 'Help planners connect tasks, time and people without losing the meaning of their data.', role: 'End-to-end Gantt & Resource Gantt UX/UI; Cross-tab contribution.', start: 'Start with column mapping', href: '/powertable.html', artwork: 'powertable' },
+  { id: 'project-analytics', name: 'Inforiver Analytics+', platform: 'Microsoft Power BI', platformIcon: 'microsoft-power-bi.svg', description: 'Help report authors find a chart, whether they know its name or only their question.', role: 'End-to-end Analytics+ UX/UI ownership, through implementation review.', start: 'Start with Chart Wizard', href: '/analytics-plus.html', artwork: 'analytics' }
 ];
 const linkedInUrl = 'https://www.linkedin.com/in/ravichandran-uxui/';
 
@@ -51,7 +51,7 @@ export default function IndexPage() {
           <h1 id="portrait-title" className="portrait-title">
             I’m a product designer making complex products easier to use.
           </h1>
-          <p className="hero-introduction">Four years of enterprise UX for Power BI and Microsoft Fabric.</p>
+          <p className="hero-introduction">Four years of end-to-end enterprise UX/UI for live Power BI and Microsoft Fabric products.</p>
           <div className="hero-socials">
             <a className="hero-profile-link" href={linkedInUrl} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (opens in a new tab)" title="LinkedIn">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
@@ -75,6 +75,7 @@ export default function IndexPage() {
               <h3>{product.name} <span aria-hidden="true">↗</span></h3>
               <p>{product.description}</p>
               <p className="product-my-work"><strong>My work</strong> {product.role}</p>
+              <p className="product-story-start">{product.start} <span aria-hidden="true">→</span></p>
             </div>
             {product.artwork === 'analytics' && ['storyboard', 'gantt', 'wizard', 'presentation', 'kpi'].map(name =>
               <span id={`project-${name}`} className="project-bookmark" aria-hidden="true" key={name} />

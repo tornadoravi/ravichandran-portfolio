@@ -32,7 +32,7 @@ export default function AboutPage() {
           <div className="about-reference-copy">
             <h1 id="about-title">About me</h1>
             <p><strong>Complex products. Clear paths forward.</strong> I’m Ravichandran V, a Product Designer II at Lumel. I design enterprise experiences for Microsoft Power BI and Microsoft Fabric—making complex data, connected workflows, and detailed configuration easier to understand and navigate.</p>
-            <p>Over four years, my work across <em>PowerTable</em> and <em>Inforiver Analytics+</em> has spanned end-to-end Analytics+ UX/UI, Gantt and resource planning, and shipped KPI templates. This portfolio presents selected features from that broader work. I partner with product managers and developers from early prototypes through implementation review: design needs to hold together in the product, not just at handoff.</p>
+            <p>Over four years, I’ve owned end-to-end <em>Inforiver Analytics+</em> UX/UI and the Gantt and Resource Gantt UX/UI in <em>PowerTable</em>—live products for Power BI and Microsoft Fabric. My PowerTable work also includes a Cross-tab contribution. I partner with product managers and developers from early prototypes through handoff and implementation review. This portfolio presents selected workflows from that broader ownership.</p>
           </div>
           <img className="profile-photo about-reference-photo" src={sitePath("/assets/ravichandran-profile.png")} width="800" height="800" alt="Portrait of Ravichandran V" fetchPriority="high" />
         </section>

@@ -2,6 +2,33 @@
 
 A responsive React portfolio with a shared editorial theme across Home, About, and every active case study, an illustrated portrait, a 3D-style paper mascot, minimal product cards, and screenshot-led case studies. Selecting Soundroom plays the user's supplied **Pudhu Vellai Mazhai / Roja** MP3 without changing the chosen appearance. React and React DOM are bundled locally; there are no runtime external requests, portfolio analytics, or stock photography. Saving local files alone does not deploy or push them.
 
+Flagship case pages lead with original Column Mapping and Chart Wizard design
+screens. Each has one recommended story with a concise constraint, decision,
+trade-off and delivery-evidence scan, authored in `recommendedCaseStories`.
+Official product images remain secondary context links (and attributed home
+covers), not personal design evidence. Home cards name the user problem and
+recommended starting story. Confirmed delivery is distinct from unmeasured
+usability or customer impact; narration and ownership scope are unchanged.
+Feature evidence points link directly to official documentation, Microsoft Learn,
+product pages or the November 2024 v4.2 release blog via `caseHighlights.source`.
+These native links remain available without JavaScript on product and dedicated
+feature pages. They substantiate public capabilities, not individual attribution,
+measured impact, or unchanged implementation of the original designs. Baseline
+explorations retain their unconfirmed status; annotation documentation does not
+establish release of the separate presentation design.
+Home, About and product openings foreground confirmed end-to-end ownership in
+live products; Cross-tab remains a contribution and baseline work remains an
+exploration. Analytics+ includes the user-supplied OKVIZ snapshot shared on
+30 November 2026: #1 in the Comparison category, rated 9.1. The dated product
+recognition links to the index; it is not an individual award or a claim of
+first place across every category. Repeated source disclaimers are omitted from
+the recommended stories; feature-specific scope notes remain.
+Column Mapping and Chart Wizard galleries pair each original screen with its
+specific rationale and trade-off from `caseScreenDecisions`. These notes surface
+existing authored design decisions, not a fabricated before/after history or
+customer feedback. They follow the selected screen and remain present beside
+every original in the JavaScript-disabled gallery.
+
 ## Preview
 
 Requires Node.js 22.12 or newer.

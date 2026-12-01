@@ -7,10 +7,11 @@ test('selected feature previews retain authored context within a short scan', ()
   for (const id of [...Object.keys(caseFeatureEvidence), 'crosstab']) {
     const copy = caseHighlights[id];
     for (const key of ['problem', 'role', 'decision', 'evidence']) {
-      expect(copy[key].trim().split(/\s+/).length, `${id}: ${key}`).toBeLessThanOrEqual(14);
+      const text = `${copy[key]}${key === 'evidence' && copy.source ? ` ${copy.source.label}` : ''}`;
+      expect(text.trim().split(/\s+/).length, `${id}: ${key}`).toBeLessThanOrEqual(14);
     }
     const words = ['purpose', 'problem', 'role', 'decision', 'evidence', 'screen']
-      .filter(key => copy[key]).map(key => copy[key]).join(' ').split(/\s+/).length;
+      .filter(key => copy[key]).map(key => copy[key]).concat(copy.source?.label || []).join(' ').split(/\s+/).length;
     expect(words, id).toBeLessThanOrEqual(65);
     if (caseFeatureEvidence[id]) expect(explainCaseScreen(caseFeatureEvidence[id].src)).not.toBe('');
   }
@@ -20,7 +21,9 @@ test('Analytics+ keeps end-to-end ownership while showing only selected features
   await page.goto('/analytics-plus.html');
   await expect(page.locator('.case-hero')).toContainText('End-to-end Analytics+ UX/UI');
   await expect(page.locator('.case-fast-read')).toContainText('selected features shown');
-  await expect(page.locator('.case-fast-read')).toContainText('Chart Wizard and reusable KPI templates shipped');
+  await expect(page.locator('.case-fast-read')).toContainText('Live product: Chart Wizard, KPI presets, Storyboard and Gantt publicly documented.');
+  await expect(page.locator('.case-summary')).toContainText('I owned end-to-end Analytics+ UX/UI');
+  await expect(page.locator('#recommended-story')).not.toContainText('Sources verify');
   await page.getByRole('button', { name: 'Walkthrough', exact: true }).first().click();
   const player = page.getByRole('dialog');
   await expect(player.locator('.cod-film-captions')).toContainText('I worked on Analytics Plus');
@@ -60,23 +63,86 @@ test('Backlog explains its purpose without repeating the full case narrative', a
   await expect(page.locator('main details,.case-chapter')).toHaveCount(0);
 });
 
-test('company recognition and official product images retain their proper attribution', async ({ page }) => {
-  for (const [route, source] of [
-    ['powertable', '/assets/powertable-official-gantt.webp'],
-    ['analytics-plus', '/assets/analytics-plus-official-dashboard.webp']
+test('flagship cases lead with original work and keep official context and company recognition separate', async ({ page }) => {
+  for (const [route, original, source, story] of [
+    ['powertable', '/assets/fabric-mapping-time-entries.png', '/assets/powertable-official-gantt.webp', '/column-mapping.html'],
+    ['analytics-plus', '/assets/wizard-chart-family.png', '/assets/analytics-plus-official-dashboard.webp', '/analytics.html']
   ]) {
     await page.goto(`/${route}.html`);
     const hero = page.locator('.case-hero-preview');
-    await expect(hero.locator('img')).toHaveAttribute('src', source);
-    await expect(hero.locator('figcaption')).toContainText('Official');
-    await expect(hero.locator('.case-screen-explanation')).not.toContainText('I designed');
-    await expect(hero.locator('figcaption a').first()).toHaveAttribute('href', /^https:/);
-    const recognition = page.locator('.case-recognition-note');
+    await expect(hero.locator('img')).toHaveAttribute('src', original);
+    await expect(hero.locator('figcaption')).toContainText('Original design');
+    await expect(hero.locator('.case-product-context-link a')).toHaveAttribute('href', source);
+    await expect(hero.locator('.case-product-context-link')).toContainText('product context only');
+    const recommended = page.locator('#recommended-story');
+    await expect(recommended).toContainText('Start here');
+    await expect(recommended.locator('dt')).toHaveText(['Constraint', 'Decision', 'Trade-off']);
+    await expect(recommended.locator('.case-delivery-evidence')).not.toContainText(/not authorship|not supplied|unmeasured/);
+    await expect(page.locator('.case-summary')).toContainText('I owned end-to-end');
+    await expect(recommended.getByRole('link')).toHaveAttribute('href', story);
+    const recognition = page.locator('.case-recognition-note:not(.case-product-recognition)');
     await expect(recognition).toContainText('Lumel');
     await expect(recognition).toContainText('2025');
     await expect(recognition).toContainText('not an individual design award');
     await expect(recognition.getByRole('link')).toHaveAttribute('href', 'https://lumel.com/best-overall-epm-vendor-2025/');
   }
+});
+
+test('public evidence links accompany feature points on product and dedicated cases without JavaScript', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  for (const [product, features] of [
+    ['powertable', [['mapping', 'column-mapping'], ['ganttPanel', 'gantt-configuration'], ['resourcePanel', 'resource-configuration']]],
+    ['analytics-plus', [['wizard', 'analytics'], ['storyboard', 'storyboard'], ['gantt', 'gantt'], ['presentation', 'presentation'], ['kpi', 'kpi']]]
+  ]) {
+    await page.goto(`/${product}.html`);
+    for (const [id] of features) {
+      const source = caseHighlights[id].source;
+      const link = page.locator(`[data-feature="${id}"] .case-public-source`);
+      await expect(link).toHaveAttribute('href', source.url);
+      await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    }
+    if (product === 'powertable') {
+      await expect(page.locator('[data-feature="baselines"] .case-public-source')).toHaveCount(0);
+      await expect(page.locator('[data-feature="baselines"]')).toContainText('not a confirmed release');
+    } else {
+      await expect(page.locator('#recommended-story')).toContainText('v4.2, November 2024');
+      const recognition = page.locator('.case-product-recognition');
+      await expect(recognition).toContainText('Product recognition');
+      await expect(recognition).toContainText('#1 in Comparison · 9.1');
+      await expect(recognition).toContainText('Snapshot shared 30 Nov 2026');
+      await expect(recognition.getByRole('link')).toHaveAttribute('href', 'https://okviz.com/index/best/');
+      await expect(recognition).not.toContainText(/#1.*all Power BI|individual award/);
+    }
+    for (const [id, route] of features) {
+      await page.goto(`/${route}.html`);
+      const brief = page.locator('.case-fast-read');
+      await expect(brief).toContainText(caseHighlights[id].evidence);
+      await expect(brief.getByRole('link')).toHaveAttribute('href', caseHighlights[id].source.url);
+    }
+  }
+  await context.close();
+});
+
+test('home recommends one story per enterprise product without requiring cover motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await expect(page.locator('.hero-introduction')).toContainText('end-to-end enterprise UX/UI for live');
+  await expect(page.locator('#project-planning')).toContainText('connect tasks, time and people');
+  await expect(page.locator('#project-planning .product-my-work')).toContainText('End-to-end Gantt & Resource Gantt UX/UI; Cross-tab contribution.');
+  await expect(page.locator('#project-analytics')).toContainText('only their question');
+  await expect(page.locator('#project-analytics .product-my-work')).toContainText('End-to-end Analytics+ UX/UI ownership');
+  await expect(page.locator('.product-story-start')).toHaveText(['Start with column mapping →', 'Start with Chart Wizard →']);
+  for (const card of await page.locator('#project-planning, #project-analytics').all()) {
+    const image = card.locator('.cover-screen img');
+    await image.scrollIntoViewIfNeeded();
+    await image.evaluate(node => node.decode());
+    await expect(image).toBeVisible();
+  }
+  await page.goto('/about.html');
+  await expect(page.locator('.about-reference-copy')).toContainText('owned end-to-end');
+  await expect(page.locator('.about-reference-copy')).toContainText('Gantt and Resource Gantt UX/UI');
+  await expect(page.locator('.about-reference-copy')).toContainText('Cross-tab contribution');
 });
 
 test('exploration and contribution boundaries stay visible in the brief, not behind a disclosure', async ({ page }) => {
